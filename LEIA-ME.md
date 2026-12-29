@@ -38,7 +38,6 @@ As cores ficam no começo do `css/estilo.css`.
 ## O que ainda falta preencher
 
 1. **Botão "Entrar":** colocar o endereço da área da aluna (procure `<a href="#">Entrar</a>`).
-2. A frase "Acorda com a barriga e no final do dia a roupa aperta" ainda espera a sua confirmação.
 
 ## Respostas do diagnóstico
 
