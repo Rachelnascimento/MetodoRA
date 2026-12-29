@@ -1,9 +1,9 @@
 /* Método RA — formulário do Diagnóstico Gratuito
    ---------------------------------------------------------------
    ONDE AS RESPOSTAS VÃO PARAR:
-   Cole abaixo, entre as aspas, o endereço (URL) que vai receber as respostas.
-   Pode ser um webhook do Make, do Zapier, do Formspree ou do sistema que
-   for montar o site. Enquanto estiver vazio, nada é enviado (modo teste).
+   Cole abaixo, entre as aspas, o endereço do "App da Web" da planilha do Google
+   (termina em /exec). O código da planilha está em planilha-google/codigo.gs.
+   Enquanto estiver vazio, nada é enviado (modo teste).
 */
 const ENVIAR_RESPOSTAS_PARA = '';
 
@@ -137,7 +137,8 @@ const PERGUNTAS = [
     const dados = { enviado_em: new Date().toISOString(), pagina: location.pathname };
     visiveis().forEach(q => { const v = respostas[q.id]; dados[q.id] = Array.isArray(v) ? v.join(', ') : (v ?? ''); });
     if (!ENVIAR_RESPOSTAS_PARA) { console.log('Modo teste: respostas não enviadas', dados); return; }
-    fetch(ENVIAR_RESPOSTAS_PARA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) })
+    // Enviado como texto simples para funcionar com a planilha do Google (Apps Script)
+    fetch(ENVIAR_RESPOSTAS_PARA, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(dados) })
       .catch(() => console.warn('Não foi possível enviar as respostas.'));
   }
 
