@@ -39,6 +39,9 @@ const PERGUNTAS = [
   const area = raiz.querySelector('.diag-area');
   let passo = -1;
   let respostas = {};
+  // Identificador desta pessoa, para a planilha atualizar a mesma linha
+  const idResposta = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const PARCIAL_A_PARTIR_DE = 2; // salva como "Incompleto" depois de nome e WhatsApp
   let erro = false;
 
   const visiveis = () => PERGUNTAS.filter(q => !q.cond || q.cond(respostas));
@@ -129,12 +132,13 @@ const PERGUNTAS = [
     if (q.req && !preenchido(respostas[q.id])) { erro = true; desenhar(); return; }
     erro = false;
     passo += 1;
-    if (passo >= lista.length) enviar();
+    if (passo >= lista.length) enviar('Completo');
+    else if (passo >= PARCIAL_A_PARTIR_DE) enviar('Incompleto');
     desenhar();
   }
 
-  function enviar() {
-    const dados = { enviado_em: new Date().toISOString(), pagina: location.pathname };
+  function enviar(situacao) {
+    const dados = { enviado_em: new Date().toISOString(), pagina: location.pathname, situacao, id: idResposta };
     visiveis().forEach(q => { const v = respostas[q.id]; dados[q.id] = Array.isArray(v) ? v.join(', ') : (v ?? ''); });
     if (!ENVIAR_RESPOSTAS_PARA) { console.log('Modo teste: respostas não enviadas', dados); return; }
     // Enviado como texto simples para funcionar com a planilha do Google (Apps Script)

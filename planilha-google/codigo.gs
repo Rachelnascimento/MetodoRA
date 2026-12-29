@@ -1,7 +1,9 @@
 /**
  * Método RA — recebe as respostas do Diagnóstico Gratuito do site
- * e salva cada uma como uma linha nesta planilha.
- * Também manda um e-mail de aviso para a dona da planilha a cada resposta nova.
+ * e salva cada pessoa como uma linha nesta planilha.
+ * A linha aparece como "Incompleto" assim que a pessoa informa nome e WhatsApp,
+ * é atualizada a cada resposta e vira "Completo" quando ela clica em Enviar.
+ * O e-mail de aviso é enviado só quando o diagnóstico é concluído.
  */
 const AVISAR_POR_EMAIL = true;
 
@@ -25,7 +27,9 @@ const COLUNAS = [
   ['sentir', 'Como se sentiria'],
   ['atrapalha', 'O que atrapalha'],
   ['merece', 'Por que merece o diagnóstico'],
-  ['pagina', 'Página de origem']
+  ['pagina', 'Página de origem'],
+  ['situacao', 'Situação'],
+  ['id', 'ID (não mexer)']
 ];
 
 function doPost(e) {
@@ -34,17 +38,37 @@ function doPost(e) {
   try {
     const dados = JSON.parse(e.postData.contents);
     const aba = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    if (aba.getLastRow() === 0) {
-      aba.appendRow(COLUNAS.map(c => c[1]));
-      aba.setFrozenRows(1);
-      aba.getRange(1, 1, 1, COLUNAS.length).setFontWeight('bold');
-    }
-    const quando = dados.enviado_em ? new Date(dados.enviado_em) : new Date();
-    aba.appendRow(COLUNAS.map(([id]) => id === 'enviado_em' ? quando : (dados[id] ?? '')));
+    const titulos = COLUNAS.map(c => c[1]);
+    aba.getRange(1, 1, 1, titulos.length).setValues([titulos]).setFontWeight('bold');
+    aba.setFrozenRows(1);
 
-    if (AVISAR_POR_EMAIL) {
+    const colId = COLUNAS.findIndex(c => c[0] === 'id') + 1;
+    const colSit = COLUNAS.findIndex(c => c[0] === 'situacao') + 1;
+    const situacao = dados.situacao || 'Completo';
+    const quando = dados.enviado_em ? new Date(dados.enviado_em) : new Date();
+
+    // Procura a linha desta pessoa pelo ID (para atualizar em vez de repetir)
+    let linha = 0;
+    if (dados.id && aba.getLastRow() > 1) {
+      const achou = aba.getRange(2, colId, aba.getLastRow() - 1, 1).createTextFinder(String(dados.id)).matchEntireCell(true).findNext();
+      if (achou) linha = achou.getRow();
+    }
+    // Nunca volta de "Completo" para "Incompleto"
+    if (linha && situacao !== 'Completo' && aba.getRange(linha, colSit).getValue() === 'Completo') {
+      return ContentService.createTextOutput('ok');
+    }
+
+    const valores = COLUNAS.map(([id]) => {
+      if (id === 'enviado_em') return quando;
+      if (id === 'situacao') return situacao;
+      return dados[id] ?? '';
+    });
+    if (linha) aba.getRange(linha, 1, 1, valores.length).setValues([valores]);
+    else aba.appendRow(valores);
+
+    if (AVISAR_POR_EMAIL && situacao === 'Completo') {
       const dona = Session.getEffectiveUser().getEmail();
-      const corpo = COLUNAS.slice(1).map(([id, nome]) => nome + ': ' + (dados[id] ?? '')).join('\n');
+      const corpo = COLUNAS.slice(1, -2).map(([id, nome]) => nome + ': ' + (dados[id] ?? '')).join('\n');
       MailApp.sendEmail(dona, 'Novo diagnóstico: ' + (dados.nome || 'sem nome'), corpo + '\n\nPlanilha: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
     }
     return ContentService.createTextOutput('ok');
