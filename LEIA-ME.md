@@ -11,6 +11,8 @@ site-metodo-ra/
 ├── diagnostico.html    → Página própria do diagnóstico gratuito (só o formulário)
 ├── css/estilo.css      → Cores, fontes e tamanhos do site todo
 ├── js/diagnostico.js   → As 17 perguntas do diagnóstico e o envio das respostas
+├── 404.html            → Página mostrada quando alguém abre um endereço que não existe
+├── vercel.json         → Configuração da Vercel (endereços sem ".html" e cache das imagens)
 ├── img/                → Capa, logo, fotos da Rachel e, em img/resultados, os antes e depois das alunas
 └── LEIA-ME.md          → Este guia
 ```
@@ -42,17 +44,25 @@ As cores ficam no começo do `css/estilo.css`.
    planilha do Google ou manda para o seu e-mail ou WhatsApp) ou pelo Formspree.
 3. A frase "Acorda com a barriga e no final do dia a roupa aperta" ainda espera a sua confirmação.
 
-## Como publicar
+## Como publicar na Vercel
 
-Este é um site simples (HTML, CSS e imagens), que funciona em qualquer hospedagem.
+1. Entre em vercel.com e faça login com a sua conta do GitHub.
+2. Clique em **Add New… › Project** e escolha o repositório **MetodoRA** (clique em Import).
+3. Na tela de configuração:
+   - **Framework Preset:** Other
+   - **Root Directory:** deixe como está (`./`)
+   - **Build Command** e **Output Directory:** deixe em branco
+4. Clique em **Deploy**. Em menos de um minuto a Vercel mostra o endereço do site
+   (algo como `metodora.vercel.app`).
+5. A cada nova versão enviada ao GitHub, a Vercel atualiza o site sozinha.
 
-- **Netlify (mais fácil e gratuito para começar):** entre em app.netlify.com, crie a
-  conta e arraste a pasta `site-metodo-ra` para a área "Deploy manually". Em segundos
-  ele gera um endereço. Depois, em "Domain settings", ligue o seu domínio .com.br.
-- **Com o Git e o GitHub:** coloque esta pasta num repositório e ligue o repositório
-  ao Netlify, Vercel ou GitHub Pages. A cada mudança enviada, o site se atualiza sozinho.
-- **Framer:** se preferir editar tudo visualmente, use esta pasta como modelo e
-  remonte as páginas no Framer com os mesmos textos, imagens e cores.
+**Domínio próprio:** no projeto da Vercel, vá em **Settings › Domains**, digite o seu
+domínio (ex.: `metodora.com.br`) e siga as instruções. No Registro.br, você troca os
+servidores DNS ou adiciona o registro que a Vercel mostrar.
+
+**Depois de ter o domínio:** troque `content="/img/capa.jpg"` por
+`content="https://SEUDOMINIO/img/capa.jpg"` no `index.html` e no `diagnostico.html`,
+para a foto aparecer quando alguém compartilhar o link no WhatsApp ou no Instagram.
 
 ## Cores e fonte da marca
 
