@@ -38,11 +38,13 @@ As cores ficam no começo do `css/estilo.css`.
 ## O que ainda falta preencher
 
 1. **Botão "Entrar":** colocar o endereço da área da aluna (procure `<a href="#">Entrar</a>`).
-2. **Para onde vão as respostas do diagnóstico:** no `js/diagnostico.js`, linha
-   `const ENVIAR_RESPOSTAS_PARA = '';`. Enquanto estiver vazio, o formulário funciona
-   mas não envia nada. Pode receber pelo Make (um "Custom webhook" que joga numa
-   planilha do Google ou manda para o seu e-mail ou WhatsApp) ou pelo Formspree.
-3. A frase "Acorda com a barriga e no final do dia a roupa aperta" ainda espera a sua confirmação.
+2. A frase "Acorda com a barriga e no final do dia a roupa aperta" ainda espera a sua confirmação.
+
+## Respostas do diagnóstico
+
+Cada resposta vira uma linha na planilha do Google **Diagnóstico Método RA**, e chega um
+e-mail de aviso. O código da planilha está em `planilha-google/codigo.gs` e o endereço
+dela fica no começo do `js/diagnostico.js`.
 
 ## Como publicar na Vercel
 

@@ -5,7 +5,7 @@
    (termina em /exec). O código da planilha está em planilha-google/codigo.gs.
    Enquanto estiver vazio, nada é enviado (modo teste).
 */
-const ENVIAR_RESPOSTAS_PARA = '';
+const ENVIAR_RESPOSTAS_PARA = 'https://script.google.com/macros/s/AKfycbxy4drg_sWfcT7HS4_pCt7vj2ODmq-BZjIjLvmnqX1jVMUybIwUqs3nzuDURB8pG7b9/exec';
 
 /* AS PERGUNTAS
    type: 'text' (resposta curta), 'long' (texto longo), 'choice' (uma opção),
